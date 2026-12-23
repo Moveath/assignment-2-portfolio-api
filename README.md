@@ -1,0 +1,77 @@
+# Assignment 2
+
+Yegor Pribylev · SE-2514
+
+The goal is to build a portfolio API with Express and practice routes, controllers, models, validation and error handling. Each profile has an ID, name, email, professional title, biography and skills.
+
+## 1. Set up and run the server
+
+From the project folder, run these commands.
+
+```sh
+npm install
+npm start
+```
+
+Open `http://localhost:3000/api/profiles` to see the list. It starts empty. Profiles stay in memory until the server restarts.
+
+![Express app and port 3000 in VS Code](screenshots/setup.png)
+
+[Open full-size screenshot](screenshots/setup.png)
+
+## 2. Connect the routes
+
+`app.js` parses JSON and sends requests for `/api/profiles` to the router. The router picks the controller function. The controller asks the model to read or change the array, then sends a JSON response.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | /api/profiles | 200 and the list of profiles |
+| GET | /api/profiles/:id | 200 and one profile |
+| POST | /api/profiles | 201 and the new profile with its ID |
+| PUT | /api/profiles/:id | 200 and the replacement profile with the same ID |
+| DELETE | /api/profiles/:id | 200 and a confirmation message |
+
+![Profile routes and their controller functions](screenshots/routes.png)
+
+[Open full-size screenshot](screenshots/routes.png)
+
+## 3. Create, read and update a profile
+
+In Postman, choose **Body → raw → JSON** for POST and PUT. Both requests require the four text fields below. The server assigns the ID. Omitting `skills` sets it to an empty list.
+
+Send POST to `/api/profiles` to create a profile. Use GET with the same address to see all profiles, or add the returned ID to see one profile. Send PUT to `/api/profiles/:id` with all four text fields to update it.
+
+```json
+{
+  "name": "Yegor Pribylev",
+  "email": "yegor@example.com",
+  "title": "Student",
+  "biography": "I study backend development.",
+  "skills": ["JavaScript"]
+}
+```
+
+![Postman Desktop showing the created profile and its new ID, with status 201](screenshots/profiles.png)
+
+[Open full-size screenshot](screenshots/profiles.png)
+
+## 4. Check invalid requests
+
+Before POST or PUT changes the array, the validation middleware checks the required fields, email format and skills. Invalid input or malformed JSON returns 400. An unknown route returns 404. The error handler in `app.js` returns 500 for unexpected server errors.
+
+![Postman Desktop showing status 400 and the Invalid email response](screenshots/validation.png)
+
+[Open full-size screenshot](screenshots/validation.png)
+
+## 5. Delete a profile
+
+Send DELETE to `/api/profiles/:id`. The server returns `Profile deleted`. A later GET for that ID returns 404 with the message `Profile not found`, as shown below.
+
+![Postman Desktop showing status 404 when reading the deleted profile](screenshots/delete.png)
+
+[Open full-size screenshot](screenshots/delete.png)
+
+## Summary
+
+The project separates HTTP routes, request handling and profile storage into different files. Testing in Postman confirmed that profiles can be created, read, updated and deleted, and invalid requests return JSON error messages.
+
